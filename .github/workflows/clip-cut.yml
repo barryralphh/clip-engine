@@ -1,0 +1,26 @@
+name: clip-cut
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q -U yt-dlp faster-whisper "av>=14,<17" opencv-python-headless
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          curl -sfL -o yunet.onnx https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
+          mkdir fonts && curl -sfL -o fonts/Anton.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+      - run: python scripts/render.py
+      - run: gh release create emiru-$GITHUB_RUN_ID out/* --title "Emiru clips $GITHUB_RUN_ID" --notes "Source https://www.twitch.tv/videos/2944718982"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          mkdir -p review/emiru && cp out/report.json review/emiru/report.json
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review && git commit -m "render report" && git pull --rebase && git push
