@@ -1,0 +1,23 @@
+name: clip-review
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q -U yt-dlp faster-whisper "av>=14,<17"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          url=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/lay295/TwitchDownloader/releases/latest | jq -r '.assets[].browser_download_url' | grep -E 'CLI-.*-Linux-x64.zip')
+          curl -sL "$url" -o td.zip && unzip -oq td.zip && chmod +x TwitchDownloaderCLI
+      - run: python scripts/review.py
+      - if: always()
+        run: |
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review && git commit -m "review: emiru candidates" && git pull --rebase && git push
