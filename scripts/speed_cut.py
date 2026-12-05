@@ -13,7 +13,7 @@ for i,(v,a,b) in enumerate(P):
     else: continue
     d=float(sp.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",raw]).decode())
     d=min(d,50.0)
-    run("ffmpeg","-y","-loglevel","error","-i",raw,"-t",str(d),"-vf","scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p","-af",f"aresample=48000,afade=t=in:d=0.15,afade=t=out:st={d-0.15:.2f}:d=0.15","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","160k","-ar","48000","-ac","2",n)
+    run("ffmpeg","-y","-loglevel","error","-i",raw,"-t",str(d),"-vf","scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=60,format=yuv420p","-af",f"aresample=48000,afade=t=in:d=0.15,afade=t=out:st={d-0.15:.2f}:d=0.15","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","160k","-ar","48000","-ac","2",n)
     parts.append(n); os.remove(raw)
 open("list.txt","w").write("".join(f"file '{p}'\n" for p in parts))
 run("ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i","list.txt","-c","copy","-movflags","+faststart","speed_compilation.mp4")
