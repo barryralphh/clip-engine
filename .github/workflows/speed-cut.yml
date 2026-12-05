@@ -5,7 +5,7 @@ permissions:
 jobs:
   cut:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,3 +18,8 @@ jobs:
       - run: gh release create speed-$GITHUB_RUN_ID speed_compilation.mp4 --title "Speed funny moments compilation" --notes "GTA 6 marathon, Twitch VODs"
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: |
+          mkdir -p review/speed
+          curl -sS -F "file=@speed_compilation.mp4" https://upload.gofile.io/uploadfile > review/speed/link60.txt || true
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review && git commit -m "link60" && git pull --rebase && git push
