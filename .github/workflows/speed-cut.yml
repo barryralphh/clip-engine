@@ -1,0 +1,20 @@
+name: speed-cut
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q -U yt-dlp
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: python scripts/speed_cut.py
+      - run: gh release create speed-$GITHUB_RUN_ID speed_compilation.mp4 --title "Speed funny moments compilation" --notes "GTA 6 marathon, Twitch VODs"
+        env:
+          GH_TOKEN: ${{ github.token }}
