@@ -1,0 +1,23 @@
+name: speed-upload
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download speed-47543065345 -p speed_compilation.mp4
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          mkdir -p review/speed
+          : > review/speed/link.txt
+          r=$(curl -sS -F "file=@speed_compilation.mp4" https://upload.gofile.io/uploadfile || true)
+          echo "gofile: $r" >> review/speed/link.txt
+          r2=$(curl -sS --upload-file speed_compilation.mp4 https://transfer.sh/speed_compilation.mp4 || true)
+          echo "transfersh: $r2" >> review/speed/link.txt
+          cat review/speed/link.txt
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review && git commit -m "speed link" && git pull --rebase && git push
