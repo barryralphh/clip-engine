@@ -1,0 +1,49 @@
+name: speed-review
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {vod: '2932319814', seg: 0}
+          - {vod: '2932319814', seg: 1}
+          - {vod: '2932319814', seg: 2}
+          - {vod: '2932319814', seg: 3}
+          - {vod: '2932319814', seg: 4}
+          - {vod: '2932319814', seg: 5}
+          - {vod: '2932319814', seg: 6}
+          - {vod: '2932319814', seg: 7}
+          - {vod: '2932319814', seg: 8}
+          - {vod: '2932319814', seg: 9}
+          - {vod: '2932319814', seg: 10}
+          - {vod: '2932319814', seg: 11}
+          - {vod: '2932319814', seg: 12}
+          - {vod: '2932319814', seg: 13}
+          - {vod: '2932319814', seg: 14}
+          - {vod: '2932319814', seg: 15}
+          - {vod: '2934870795', seg: 0}
+          - {vod: '2934967396', seg: 0}
+          - {vod: '2934967396', seg: 1}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q -U yt-dlp faster-whisper "av>=14,<17"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          url=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/lay295/TwitchDownloader/releases/latest | jq -r '.assets[].browser_download_url' | grep -E 'CLI-.*-Linux-x64.zip')
+          curl -sL "$url" -o td.zip && unzip -oq td.zip && chmod +x TwitchDownloaderCLI
+      - run: python scripts/speed_review.py ${{ matrix.vod }} ${{ matrix.seg }}
+      - if: always()
+        run: |
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review
+          git commit -m "speed review ${{ matrix.vod }} ${{ matrix.seg }}" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && break; sleep $((RANDOM%15+5)); done
