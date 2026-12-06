@@ -1,0 +1,86 @@
+[
+ {
+  "name": "ghost_joke",
+  "src": [
+   1280,
+   720
+  ],
+  "face": [
+   1058,
+   261,
+   86,
+   118
+  ],
+  "face_hits": 29,
+  "clusters": [
+   29,
+   2,
+   1,
+   1
+  ],
+  "text": "Oh, I like jokes. Okay, Emmy. I will follow you as I say my jokes. Okay. What did The ghost say to his girlfriend You're my boo oh good I Love your booty"
+ },
+ {
+  "name": "egg_steal",
+  "src": [
+   1280,
+   720
+  ],
+  "face": [
+   1046,
+   270,
+   87,
+   122
+  ],
+  "face_hits": 30,
+  "clusters": [
+   30,
+   16,
+   2,
+   1
+  ],
+  "text": "Let me move my camera. Bye. Go, run, run, run! Oh my god. What was she thinking? Oh, oh, oh, oh, Emily, go to this little shop and you can use your cash to get speed. Oh, smart. Smart girl, because I'm so freaking slow. Yeah, the trails make you faster. Right now I can only get the gray one. Oh my god. But I'm faster. Okay, okay, okay. Wow, this is so detailed. Run, run. Okay, let me grab this one. Run. I stole it. I got a new egg."
+ },
+ {
+  "name": "transported_to_asia",
+  "src": [
+   1280,
+   720
+  ],
+  "face": [
+   1056,
+   264,
+   85,
+   118
+  ],
+  "face_hits": 30,
+  "clusters": [
+   30,
+   30,
+   2,
+   1
+  ],
+  "text": "dog how do you even think of this game like oh steal an egg and raise a farm of rent what is happening why is it I got a frog we transported oh wait we are in Asia what"
+ },
+ {
+  "name": "default_skin",
+  "src": [
+   1280,
+   720
+  ],
+  "face": [
+   1062,
+   159,
+   87,
+   116
+  ],
+  "face_hits": 29,
+  "clusters": [
+   29,
+   20,
+   9,
+   5
+  ],
+  "text": "Okay nice and nice perfect. So cute. Oh my god, you're iron -mouthed. How sweet. I am iron -mouthed skin. Beautiful outfit. Yes, beautiful outfit. You like my outfit, Emi? Is that a default one? Pretty good, right? We should get one from the shop. They have so many. Yeah, my default one. Someone said Russell on his epic. No, no, no, no, no, no."
+ }
+]
