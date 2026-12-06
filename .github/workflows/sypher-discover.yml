@@ -1,0 +1,31 @@
+name: sypher-discover
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -U yt-dlp
+      - run: |
+          mkdir -p review/sypher
+          yt-dlp --flat-playlist -J "https://www.twitch.tv/sypherpk/videos?filter=archives&sort=time" > review/sypher/twitch_raw.json 2> review/sypher/twitch_err.txt || true
+          yt-dlp --flat-playlist -J "https://www.youtube.com/@SypherPK/streams" > review/sypher/yt_raw.json 2> review/sypher/yt_err.txt || true
+          python - <<'EOF'
+          import json
+          for n in ('twitch','yt'):
+              try:
+                  d=json.load(open(f'review/sypher/{n}_raw.json'))
+                  out=[{k:e.get(k) for k in ('id','title','duration','timestamp','upload_date','url','live_status')} for e in d.get('entries',[])]
+              except Exception as ex:
+                  out=[{'error':str(ex)}]
+              json.dump(out,open(f'review/sypher/{n}_vods.json','w'),indent=1)
+          EOF
+          rm -f review/sypher/*_raw.json
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review && git commit -m "sypher vods" && git pull --rebase && git push
