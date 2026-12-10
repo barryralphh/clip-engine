@@ -1,0 +1,32 @@
+name: frame-probe
+on:
+  workflow_dispatch:
+    inputs:
+      vod:
+        default: '2932319814'
+      times:
+        default: '5865 84800'
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q -U yt-dlp
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p review/probe
+          for t in ${{ inputs.times }}; do
+            yt-dlp -q -f 'best[height<=1080]' --download-sections "*$t-$((t+3))" --force-keyframes-at-cuts -o p_$t.mp4 https://www.twitch.tv/videos/${{ inputs.vod }} || continue
+            ffprobe -v error -show_entries stream=width,height -of csv=p=0 p_$t.mp4 | head -n1 | sed "s/^/size $t: /"
+            ffmpeg -y -loglevel error -ss 1.5 -i p_$t.mp4 -frames:v 1 review/probe/src_${{ inputs.vod }}_$t.png
+          done
+      - if: always()
+        run: |
+          git config user.name clip-bot && git config user.email clip-bot@users.noreply.github.com
+          git add review && git commit -m "frame probe" && for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
